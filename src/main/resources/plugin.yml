@@ -1,6 +1,6 @@
 name: PhantomBonk
 description: $description
-prefix: PhantomRemover
+prefix: PhantomBonk
 version: '${version}'
 
 main: dev.larrox.phantomBonk.PhantomBonk

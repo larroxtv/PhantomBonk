@@ -22,14 +22,17 @@ public final class ReloadCommand implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
 
-        if (!sender.hasPermission("phantombonk.reload") && !sender.isOp()) {
+        if (!sender.hasPermission("phantombonk.reload")) {
             sender.sendMessage(messages.format("no-permission"));
             return true;
         }
 
         if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
-            plugin.reloadPlugin();
-            sender.sendMessage(messages.format("reloaded"));
+            if (plugin.reloadPlugin()) {
+                sender.sendMessage(messages.format("reloaded"));
+            } else {
+                sender.sendMessage(messages.formatRaw("%prefix%&cConfig is not valid, keeping the old settings. See the console."));
+            }
             return true;
         }
 
@@ -40,8 +43,7 @@ public final class ReloadCommand implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String label, String[] args) {
 
-        if (args.length == 1 &&
-                (sender.hasPermission("phantombonk.reload") || sender.isOp())) {
+        if (args.length == 1 && sender.hasPermission("phantombonk.reload")) {
             return List.of("reload");
         }
 

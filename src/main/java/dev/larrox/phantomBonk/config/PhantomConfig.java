@@ -8,6 +8,8 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.logging.Logger;
 
 /**
  * Typed, immutable view of config.yml.
@@ -39,9 +41,9 @@ public final class PhantomConfig {
         this.worldOverrides = worldOverrides;
     }
 
-    public static PhantomConfig load(FileConfiguration cfg) {
+    public static PhantomConfig load(FileConfiguration cfg, Logger log) {
         boolean debug = cfg.getBoolean("settings.debug", false);
-        Map<SpawnReason, Boolean> defaultCauses = parseCauseMap(cfg, "default-rules.causes");
+        Map<SpawnReason, Boolean> defaultCauses = parseCauseMap(cfg, "default-rules.causes", log);
         Map<String, WorldRule> worldOverrides = new HashMap<>();
 
         ConfigurationSection worldsSection = cfg.getConfigurationSection("world-overrides");
@@ -49,7 +51,7 @@ public final class PhantomConfig {
             for (String worldName : worldsSection.getKeys(false)) {
                 String base = "world-overrides." + worldName;
                 boolean disabled = cfg.getBoolean(base + ".disabled", false);
-                Map<SpawnReason, Boolean> causeOverrides = parseCauseMap(cfg, base + ".causes");
+                Map<SpawnReason, Boolean> causeOverrides = parseCauseMap(cfg, base + ".causes", log);
                 worldOverrides.put(worldName.toLowerCase(), new WorldRule(disabled, causeOverrides));
             }
         }
@@ -57,13 +59,15 @@ public final class PhantomConfig {
         return new PhantomConfig(debug, defaultCauses, worldOverrides);
     }
 
-    private static Map<SpawnReason, Boolean> parseCauseMap(FileConfiguration cfg, String path) {
+    private static Map<SpawnReason, Boolean> parseCauseMap(FileConfiguration cfg, String path, Logger log) {
         Map<SpawnReason, Boolean> result = new EnumMap<>(SpawnReason.class);
         ConfigurationSection section = cfg.getConfigurationSection(path);
         if (section == null) return result;
 
         for (String key : section.getKeys(false)) {
-            parseReason(key).ifPresent(reason -> result.put(reason, cfg.getBoolean(path + "." + key)));
+            parseReason(key).ifPresentOrElse(
+                    reason -> result.put(reason, cfg.getBoolean(path + "." + key)),
+                    () -> log.warning("Unknown spawn cause '" + key + "' at " + path + ", ignoring it."));
         }
         return result;
     }
@@ -74,6 +78,10 @@ public final class PhantomConfig {
         } catch (IllegalArgumentException ex) {
             return Optional.empty();
         }
+    }
+
+    public Set<String> worldNames() {
+        return worldOverrides.keySet();
     }
 
     public boolean isDebug() {
