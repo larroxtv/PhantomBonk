@@ -1,50 +1,56 @@
 ![Slogan](https://i.imgur.com/KwxOCnO.png)
 
-## ⚡ Features
+# PhantomBonk
 
-- 🚫 **Selective Phantom Control** — block phantom spawns by exact cause (`NATURAL`, `SPAWNER`, `SPAWNER_EGG`, `COMMAND`, `CUSTOM`) instead of one all-or-nothing toggle
-- 🌍 **Per-World Rules** — override individual spawn causes for specific worlds, or exempt entire worlds completely
-- 🔁 **Live Reload** — `/phantombonk reload` applies config changes instantly, no restart needed
-- 🪶 **Lightweight** — one event listener, zero measurable performance impact
-- 🔌 **Sensible Defaults** — blocks natural phantom spawns out of the box, fully configurable from there
-- 🛡️ **Permission-Gated** — reload command locked behind `phantombonk.reload`
+Configurable phantom spawn blocking for Spigot and Paper servers.
 
----
+Instead of one on/off toggle, you choose which spawn causes to block: `NATURAL`, `SPAWNER`, `SPAWNER_EGG`, `COMMAND` or `CUSTOM`. Out of the box only natural spawns are blocked and everything else is left alone.
 
-## 🛠️ Installation
+## Install
 
-1. Download the `phantombonk-VERSION.jar` file
-2. Place it into your server's `/plugins` folder
-3. Restart your server
-4. Done — phantoms now follow your rules ✅
+1. Download `phantombonk-VERSION.jar`.
+2. Put it in your server's `plugins` folder.
+3. Restart the server.
 
----
+## Configuration
 
-## 🔧 Compatibility
+`plugins/PhantomBonk/config.yml` sets the defaults for every world. A value of `true` blocks that spawn cause.
 
-| Minecraft Version | Supported |
-|:-----------------:|:---------:|
-| 26.2               | ✅        |
-| 26.1               | ✅        |
-| 1.21.11             | ✅        |
-| 1.21.10             | ✅        |
-| 1.21.9              | ✅        |
-| 1.21.8              | ✅        |
-| 1.21.7              | ✅        |
-| 1.21.6              | ✅        |
+```yaml
+default-rules:
+  causes:
+    NATURAL: true
+    SPAWNER: false
+    SPAWNER_EGG: false
+    COMMAND: false
+    CUSTOM: false
+```
 
-> **Server Software:** Spigot/PaperMC and Forks
+Per-world overrides only list what differs from the defaults. `disabled: true` lets phantoms spawn in that world with no checks at all.
 
----
+```yaml
+world-overrides:
+  world_nether:
+    disabled: true
+  world_the_end:
+    causes:
+      NATURAL: false
+```
 
-## 💬 Support & Feedback
+Messages and the prefix are in the `messages` section and use `&` color codes.
 
-Found a bug or have a suggestion? Open an issue on GitHub — feedback is always welcome!
+## Commands
 
----
+| Command | Permission | Default |
+|:--------|:-----------|:-------:|
+| `/phantombonk reload` | `phantombonk.reload` | OP |
 
-<div align="center">
+Reloading applies config changes without a restart.
 
-*Made with ❤️ by Larrox*
+## Compatibility
 
-</div>
+Tested on Minecraft 1.21.6 to 26.2 with Spigot, Paper and forks. Phantom spawn causes were added in 1.21.6, so older versions are not supported. Newer versions will likely work but are untested.
+
+## Issues
+
+Found a bug or have a suggestion? [Open an issue](https://github.com/larroxtv/PhantomBonk/issues).
