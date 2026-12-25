@@ -4,6 +4,8 @@
 
 settings:
   debug: false
+  # Check GitHub once at startup and log available updates.
+  check-for-updates: true
 
 # Global defaults, applied to every world unless overridden below.
 default-rules:

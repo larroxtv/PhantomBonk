@@ -49,6 +49,12 @@ You can also use `/pbonk reload` or `/bonk reload`.
 
 Reloading applies config changes without a restart.
 
+## Updates
+
+At startup, PhantomBonk checks GitHub for a newer stable release in the background. If one is available, the console shows a download link. Updates are never installed automatically.
+
+To disable this check, set `check-for-updates: false` under `settings` in `config.yml` and restart the server. Existing configs default to enabled.
+
 ## Compatibility
 
 Tested on Minecraft 1.21.6 to 26.2 with Spigot, Paper and forks. Phantom spawn causes were added in 1.21.6, so older versions are not supported. Newer versions will likely work but are untested.

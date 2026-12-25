@@ -4,6 +4,7 @@ import dev.larrox.phantomBonk.command.ReloadCommand;
 import dev.larrox.phantomBonk.config.PhantomConfig;
 import dev.larrox.phantomBonk.listener.CreatureSpawnListener;
 import dev.larrox.phantomBonk.service.PhantomSpawnService;
+import dev.larrox.phantomBonk.service.UpdateChecker;
 import dev.larrox.phantomBonk.util.MessageUtil;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -25,6 +26,12 @@ public final class PhantomBonk extends JavaPlugin {
         this.messages = new MessageUtil(this);
         this.phantomConfig = PhantomConfig.load(getConfig(), getLogger());
         warnAboutUnknownWorlds();
+
+        if (getConfig().getBoolean("settings.check-for-updates", true)) {
+            String version = getDescription().getVersion();
+            var logger = getLogger();
+            getServer().getScheduler().runTaskAsynchronously(this, () -> UpdateChecker.check(version, logger));
+        }
 
         PhantomSpawnService spawnService = new PhantomSpawnService(this);
         getServer().getPluginManager().registerEvents(new CreatureSpawnListener(spawnService), this);
