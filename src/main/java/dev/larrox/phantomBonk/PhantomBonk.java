@@ -10,12 +10,14 @@ import org.bukkit.command.PluginCommand;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.io.IOException;
 
 public final class PhantomBonk extends JavaPlugin {
 
+    private BukkitTask updateTask;
     private MessageUtil messages;
     private PhantomConfig phantomConfig;
 
@@ -27,11 +29,7 @@ public final class PhantomBonk extends JavaPlugin {
         this.phantomConfig = PhantomConfig.load(getConfig(), getLogger());
         warnAboutUnknownWorlds();
 
-        if (getConfig().getBoolean("settings.check-for-updates", true)) {
-            String version = getDescription().getVersion();
-            var logger = getLogger();
-            getServer().getScheduler().runTaskAsynchronously(this, () -> UpdateChecker.check(version, logger));
-        }
+        scheduleUpdates();
 
         PhantomSpawnService spawnService = new PhantomSpawnService(this);
         getServer().getPluginManager().registerEvents(new CreatureSpawnListener(spawnService), this);
@@ -62,7 +60,30 @@ public final class PhantomBonk extends JavaPlugin {
         reloadConfig();
         this.phantomConfig = PhantomConfig.load(getConfig(), getLogger());
         warnAboutUnknownWorlds();
+        scheduleUpdates();
         return true;
+    }
+
+    private void scheduleUpdates() {
+        if (updateTask != null) {
+            updateTask.cancel();
+            updateTask = null;
+        }
+        // Respect the original 1.2 opt-out when upgrading an existing config.
+        boolean enabled = getConfig().isSet("updater.enabled") ? getConfig().getBoolean("updater.enabled") : getConfig().getBoolean("settings.check-for-updates", true);
+        if (!enabled) {
+            return;
+        }
+        long interval = getConfig().getLong("updater.check-interval", 21_600_000L);
+        if (interval < 300_000L) {
+            getLogger().warning("updater.check-interval is below 300000 ms. Using 5 minutes.");
+            interval = 300_000L;
+        }
+        long ticks = 1 + (interval - 1) / 50;
+        String version = getDescription().getVersion();
+        var logger = getLogger();
+        updateTask = getServer().getScheduler().runTaskTimerAsynchronously(
+                this, () -> UpdateChecker.check(version, logger), 1L, ticks);
     }
 
     private void warnAboutUnknownWorlds() {

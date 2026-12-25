@@ -51,9 +51,15 @@ Reloading applies config changes without a restart.
 
 ## Updates
 
-At startup, PhantomBonk checks GitHub for a newer stable release in the background. If one is available, the console shows a download link. Updates are never installed automatically.
+PhantomBonk checks GitHub at startup, after a successful reload and every six hours by default. Updates appear in the console with a download link. Nothing is installed automatically.
 
-To disable this check, set `check-for-updates: false` under `settings` in `config.yml` and restart the server. Existing configs default to enabled.
+```yaml
+updater:
+  enabled: true
+  check-interval: 21600000 # milliseconds
+```
+
+Set `enabled` to `false` to turn checks off. Intervals below 300000 ms are raised to five minutes. Run `/bonk reload` to apply changes.
 
 ## Compatibility
 

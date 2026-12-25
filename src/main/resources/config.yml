@@ -4,8 +4,10 @@
 
 settings:
   debug: false
-  # Check GitHub once at startup and log available updates.
-  check-for-updates: true
+
+updater:
+  enabled: true
+  check-interval: 21600000 # Milliseconds (6 hours). Minimum 300000 (5 minutes).
 
 # Global defaults, applied to every world unless overridden below.
 default-rules:
