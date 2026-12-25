@@ -45,6 +45,8 @@ Messages and the prefix are in the `messages` section and use `&` color codes.
 |:--------|:-----------|:-------:|
 | `/phantombonk reload` | `phantombonk.reload` | OP |
 
+You can also use `/pbonk reload` or `/bonk reload`.
+
 Reloading applies config changes without a restart.
 
 ## Compatibility

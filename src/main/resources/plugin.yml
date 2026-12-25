@@ -10,6 +10,7 @@ authors: [ Larrox ]
 
 commands:
   phantombonk:
+    aliases: [pbonk, bonk]
     usage: /phantombonk reload
     permission: phantombonk.reload
 
