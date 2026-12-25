@@ -1,7 +1,7 @@
 name: PhantomBonk
-description: $description
+description: Configurable phantom spawn blocking.
 prefix: PhantomBonk
-version: '${version}'
+version: '${project.version}'
 
 main: dev.larrox.phantomBonk.PhantomBonk
 api-version: '1.21'
