@@ -1,0 +1,68 @@
+name: Publish to Modrinth
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published GitHub tag (e.g. v1.2.1)
+        required: true
+        type: string
+      dry_run:
+        description: Validate without uploading
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: modrinth-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event.release.prerelease != true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate release and prepare metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+)+$ ]]
+          version="${TAG#v}"
+          jar="PhantomBonk-$version.jar"
+          gh release view "$TAG" --json isDraft,isPrerelease,body,assets > release.json
+          jq -e '(.isDraft or .isPrerelease) | not' release.json
+          gh release download "$TAG" -p "$jar"
+          digest=$(jq -er --arg jar "$jar" '.assets[] | select(.name == $jar) | .digest' release.json)
+          [[ "$digest" == "sha256:$(sha256sum "$jar" | cut -d' ' -f1)" ]]
+          unzip -p "$jar" plugin.yml | grep -Fx "version: '$version'"
+          echo "JAR=$jar" >> "$GITHUB_ENV"
+          jq --arg version "$version" '{
+            project_id:"wV2IZtxF", name:("PhantomBonk " + $version),
+            version_number:$version, version_type:"release", changelog:.body,
+            loaders:["spigot","paper","purpur"],
+            game_versions:["1.21.6","1.21.7","1.21.8","1.21.9","1.21.10","1.21.11","26.1","26.1.1","26.1.2","26.2"],
+            featured:false, dependencies:[], file_parts:["file"], primary_file:"file"
+          }' release.json > data.json
+          curl -fsS -A 'larroxtv/PhantomBonk' https://api.modrinth.com/v2/project/wV2IZtxF/version > versions.json
+          if jq -e --arg v "$version" 'any(.[]; .version_number == $v)' versions.json; then
+            echo "Already published on Modrinth"
+            echo "SKIP=true" >> "$GITHUB_ENV"
+          fi
+      - name: Upload release JAR
+        if: env.SKIP != 'true' && !inputs.dry_run
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${MODRINTH_TOKEN:?Set the MODRINTH_TOKEN repository secret}"
+          curl --fail-with-body -sS -A 'larroxtv/PhantomBonk' \
+            -H "Authorization: $MODRINTH_TOKEN" \
+            --form-string "data=$(cat data.json)" -F "file=@$JAR" \
+            https://api.modrinth.com/v2/version
