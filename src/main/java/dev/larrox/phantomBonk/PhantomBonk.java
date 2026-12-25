@@ -74,12 +74,17 @@ public final class PhantomBonk extends JavaPlugin {
         if (!enabled) {
             return;
         }
-        long interval = getConfig().getLong("updater.check-interval", 21_600_000L);
-        if (interval < 300_000L) {
-            getLogger().warning("updater.check-interval is below 300000 ms. Using 5 minutes.");
-            interval = 300_000L;
+        long minutes = getConfig().getLong("updater.check-interval", 360L);
+        // 1.2.1 used milliseconds with a minimum of 300000.
+        if (minutes >= 300_000L) {
+            minutes = 1 + (minutes - 1) / 60_000L;
+            getLogger().warning("Legacy updater.check-interval detected. Set it to " + minutes + " minutes in config.yml.");
         }
-        long ticks = 1 + (interval - 1) / 50;
+        if (minutes < 5) {
+            getLogger().warning("updater.check-interval is below 5 minutes. Using 5 minutes.");
+            minutes = 5;
+        }
+        long ticks = minutes * 60L * 20L;
         String version = getDescription().getVersion();
         var logger = getLogger();
         updateTask = getServer().getScheduler().runTaskTimerAsynchronously(

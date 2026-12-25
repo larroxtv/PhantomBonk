@@ -7,7 +7,7 @@ settings:
 
 updater:
   enabled: true
-  check-interval: 21600000 # Milliseconds (6 hours). Minimum 300000 (5 minutes).
+  check-interval: 360 # Minutes (6 hours). Minimum 5.
 
 # Global defaults, applied to every world unless overridden below.
 default-rules:

@@ -56,10 +56,10 @@ PhantomBonk checks GitHub at startup, after a successful reload and every six ho
 ```yaml
 updater:
   enabled: true
-  check-interval: 21600000 # milliseconds
+  check-interval: 360 # minutes
 ```
 
-Set `enabled` to `false` to turn checks off. Intervals below 300000 ms are raised to five minutes. Run `/bonk reload` to apply changes.
+Set `enabled` to `false` to turn checks off. The minimum is five minutes. Values of 300000 or higher are treated as milliseconds for compatibility with 1.2.1. Run `/bonk reload` to apply changes.
 
 ## Compatibility
 
